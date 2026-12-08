@@ -80,7 +80,7 @@ pub enum JavaMinecraftVersion {
     V_26_2,
     /// 26.3: Wilderness Bound
     V_26_3,
-    /// 26.4
+    /// 26.4: Deep Freeze
     V_26_4,
     /// Fallback for unrecognized protocol versions.
     Unknown,
