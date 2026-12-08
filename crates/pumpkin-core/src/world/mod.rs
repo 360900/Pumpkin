@@ -5991,6 +5991,7 @@ impl World {
         {
             return false;
         }
+        entity.on_remove(RemovalReason::Discarded);
         base_entity.removed.store(true, Ordering::Release);
 
         if let Some(vehicle) = base_entity.get_vehicle() {
@@ -6489,6 +6490,14 @@ impl World {
         Some(broken_state_id)
     }
 
+    fn destroy_particles_event(block: &Block) -> WorldEvent {
+        if block == &Block::STRAW_BED {
+            WorldEvent::ParticlesDestroyBlock
+        } else {
+            WorldEvent::ParticlesAndSoundDestroyBlock
+        }
+    }
+
     fn broadcast_destroy_block_particles(
         &self,
         position: &BlockPos,
@@ -6497,15 +6506,16 @@ impl World {
         cause: Option<&Arc<Player>>,
     ) {
         let broken_block = Block::from_state_id(broken_state_id);
-        if !broken_block.is_air()
-            && broken_state_id != new_state_id
-            && broken_block != &Block::FIRE
-            && broken_block != &Block::SOUL_FIRE
-        {
+        if !broken_block.is_air() && broken_state_id != new_state_id {
+            let event = if cause.is_some() {
+                WorldEvent::ParticlesAndSoundDestroyBlock
+            } else {
+                Self::destroy_particles_event(broken_block)
+            };
             // Java predicts its own break effect; Bedrock needs the server event.
             self.sync_world_event_from(
                 cause.map(AsRef::as_ref),
-                WorldEvent::ParticlesDestroyBlock,
+                event,
                 *position,
                 broken_state_id.as_u16().into(),
             );
@@ -6597,14 +6607,9 @@ impl World {
 
         let broken_state_id = self.set_block_state(position, new_state_id, flags);
         let broken_block = Block::from_state_id(broken_state_id);
-        if trigger_effect
-            && !broken_block.is_air()
-            && broken_state_id != new_state_id
-            && broken_block != &Block::FIRE
-            && broken_block != &Block::SOUL_FIRE
-        {
+        if trigger_effect && !broken_block.is_air() && broken_state_id != new_state_id {
             let je_packet = CWorldEvent::new(
-                WorldEvent::ParticlesDestroyBlock as i32,
+                Self::destroy_particles_event(broken_block) as i32,
                 *position,
                 broken_state_id.as_u16().into(),
                 false,

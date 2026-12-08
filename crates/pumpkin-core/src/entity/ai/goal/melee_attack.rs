@@ -22,7 +22,6 @@ pub struct MeleeAttackGoal {
     target_location: Vector3<f64>,
     update_countdown_ticks: i32,
     cooldown: i32,
-    #[expect(dead_code)]
     attack_interval_ticks: i32,
     last_update_time: i64,
     last_target_position: Option<Vector3<f64>>,
@@ -50,6 +49,13 @@ impl MeleeAttackGoal {
             check: None,
             on_stop: None,
         }
+    }
+
+    /// Sets the ticks between attacks.
+    #[must_use]
+    pub const fn with_attack_interval(mut self, attack_interval: i32) -> Self {
+        self.attack_interval_ticks = attack_interval;
+        self
     }
 
     /// Extra condition for starting and for continuing
@@ -83,7 +89,7 @@ impl MeleeAttackGoal {
 
     #[must_use]
     pub fn get_max_cooldown(&self) -> i32 {
-        self.get_tick_count(20)
+        self.get_tick_count(self.attack_interval_ticks)
     }
 
     pub fn reset_attack_cooldown(&mut self) {

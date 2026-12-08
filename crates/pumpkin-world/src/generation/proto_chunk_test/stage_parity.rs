@@ -172,10 +172,9 @@ impl crate::world::WorldPortalExt for TestBlockRegistry {
             return block_below.has_tag(&pumpkin_data::tag::Block::MINECRAFT_SUPPORTS_NETHER_WART);
         }
         if block == &Block::BROWN_MUSHROOM || block == &Block::RED_MUSHROOM {
-            let below_state = block_accessor.get_block_state(&block_pos.down());
-            return block_below.has_tag(
-                &pumpkin_data::tag::Block::MINECRAFT_OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT,
-            ) || below_state.is_solid_render();
+            return block_accessor
+                .get_block_state(&block_pos.down())
+                .is_center_solid(pumpkin_data::BlockDirection::Up);
         }
         if block == &Block::SMALL_DRIPLEAF {
             if block_below.has_tag(&pumpkin_data::tag::Block::MINECRAFT_SUPPORTS_SMALL_DRIPLEAF) {

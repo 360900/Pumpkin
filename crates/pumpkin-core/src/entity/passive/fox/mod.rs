@@ -434,7 +434,11 @@ impl FoxEntity {
                 let pos = entity.block_pos.load();
                 let state = world.get_block_state_id(&pos);
                 world.sync_world_event(
-                    WorldEvent::ParticlesAndSoundDestroyBlock,
+                    if entity.is_silent() {
+                        WorldEvent::ParticlesDestroyBlock
+                    } else {
+                        WorldEvent::ParticlesAndSoundDestroyBlock
+                    },
                     pos,
                     i32::from(state.as_u16()),
                 );
@@ -1017,7 +1021,7 @@ mod tests {
         let baseline = fox
             .get_entity()
             .synched_data
-            .get_non_default_values_for_version(&JavaMinecraftVersion::V_26_3);
+            .get_non_default_values_for_version(&JavaMinecraftVersion::V_26_4);
         assert_eq!(
             baseline.as_deref(),
             Some(&[15u8, 0, 8, 255][..]),
@@ -1043,7 +1047,7 @@ mod tests {
         let packed = fox
             .get_entity()
             .synched_data
-            .get_non_default_values_for_version(&JavaMinecraftVersion::V_26_3);
+            .get_non_default_values_for_version(&JavaMinecraftVersion::V_26_4);
         assert_ne!(packed, baseline, "trusted UUIDs must sync to tracked data");
 
         fox.set_variant(FoxVariant::Snow);
@@ -1065,7 +1069,7 @@ mod tests {
             restored
                 .get_entity()
                 .synched_data
-                .get_non_default_values_for_version(&JavaMinecraftVersion::V_26_3)
+                .get_non_default_values_for_version(&JavaMinecraftVersion::V_26_4)
                 .is_some()
         );
 
