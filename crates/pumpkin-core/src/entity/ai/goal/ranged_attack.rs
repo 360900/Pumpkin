@@ -136,6 +136,7 @@ impl Goal for RangedAttackGoal {
             || (self.target_alive() && !mob.get_mob_entity().steered().navigator().is_done())
     }
 
+    // Vanilla leaves the navigation running.
     fn stop(&mut self, _mob: &dyn Mob) {
         self.target = None;
         self.see_time = 0;
@@ -209,10 +210,11 @@ impl Goal for RangedAttackGoal {
             let max = self.attack_interval_max.get(mob) as f32;
             self.attack_time = (dist * (max - min) + min).floor() as i32;
         } else if self.attack_time < 0 {
+            // `Mth.lerp` in double precision, unlike the float interval above.
             let ratio = target_dist_sq.sqrt() / f64::from(self.attack_radius);
             let min = f64::from(self.attack_interval_min.get(mob));
             let max = f64::from(self.attack_interval_max.get(mob));
-            self.attack_time = (min + ratio * (max - min)).floor() as i32;
+            self.attack_time = ratio.mul_add(max - min, min).floor() as i32;
         }
     }
 }
