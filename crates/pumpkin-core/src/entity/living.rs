@@ -2121,8 +2121,9 @@ impl LivingEntity {
     fn tick_movement(&self, caller: &dyn EntityBase) {
         if let Some(mob) = caller.get_mob() {
             mob.before_mob_ai_step();
-            // Bright light speeds up a monster's random despawn.
-            if mob.is_monster_class() && mob.get_light_level_dependent_magic_value() > 0.5 {
+            if mob.as_raider().is_some()
+                || (mob.is_monster_class() && mob.get_light_level_dependent_magic_value() > 0.5)
+            {
                 self.no_action_time.fetch_add(2, Relaxed);
             }
         }
@@ -4979,7 +4980,7 @@ impl EntityBase for LivingEntity {
         );
 
         // Notify the block under the entity each tick if a supporting block position is found
-        if self.entity.is_affected_by_blocks()
+        if caller.is_affected_by_blocks()
             && let Some(supporting) = supporting_pos
         {
             let world = self.entity.world.load_full();
