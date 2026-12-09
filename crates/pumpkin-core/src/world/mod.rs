@@ -99,9 +99,11 @@ use pumpkin_data::{BlockDirection, BlockState, HorizontalFacingExt, translation}
 use pumpkin_inventory::crafting::recipe_provider::RecipeProvider;
 use pumpkin_inventory::screen_handler::InventoryPlayer;
 use pumpkin_inventory::{Clearable, Inventory};
-use pumpkin_nbt::compound::NbtCompound;
+use pumpkin_nbt::{compound::NbtCompound, nbt_compress::read_gzip_compound_tag, tag::NbtTag};
 use pumpkin_protocol::bedrock::client::set_actor_data::{CSetActorData, PropertySyncData};
-use pumpkin_protocol::bedrock::client::start_game::{CStartGame, ServerTelemetryData};
+use pumpkin_protocol::bedrock::client::start_game::{
+    BlockProperty, CStartGame, ServerTelemetryData,
+};
 use pumpkin_protocol::java::client::play::{
     CBlockUpdate, CDisguisedChatMessage, CExplosion, CRespawn, CSetBlockDestroyStage, CWorldEvent,
     PlayerSpawnData,
@@ -3578,6 +3580,8 @@ impl World {
             Vec<CreativeGroupInfoPayload>,
             Vec<CreativeItemEntryPayload>,
         )> = std::sync::OnceLock::new();
+        static DATA_DRIVEN_BLOCKS: std::sync::OnceLock<Vec<BlockProperty>> =
+            std::sync::OnceLock::new();
 
         let level_info = server.level_info.load();
         let (rain_level, lightning_level) = {
@@ -3723,7 +3727,23 @@ impl World {
             server_authoritative_block_breaking: true,
             current_level_time: self.get_world_age() as _,
             enchantment_seed: VarInt(0),
-            block_properties: Vec::new(),
+            block_properties: DATA_DRIVEN_BLOCKS
+                .get_or_init(|| {
+                    let data = include_bytes!("../../../../assets/bedrock/data_driven_blocks.nbt");
+                    let mut blocks: Vec<_> = read_gzip_compound_tag(std::io::Cursor::new(data))
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|(name, tag)| match tag {
+                            NbtTag::Compound(properties) => {
+                                Some(BlockProperty::new(name, properties))
+                            }
+                            _ => None,
+                        })
+                        .collect();
+                    blocks.sort_unstable_by(|a, b| a.name.cmp(&b.name));
+                    blocks
+                })
+                .clone(),
             // TODO Make this unique
             multiplayer_correlation_id: Uuid::default().to_string(),
             enable_itemstack_net_manager: true,

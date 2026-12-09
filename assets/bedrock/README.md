@@ -17,6 +17,9 @@ This directory contains a number of different data files used to help support co
 - `blocks.nbt`
     - downloaded from [GeyserMC/mappings for Java 26.4 and Bedrock 26.70](https://github.com/GeyserMC/mappings/blob/0afe151e8c522329af5b15b737a4dc11481f6b0d/blocks.nbt)
     - Defines the exact Bedrock block identifier and property mappings for every Java Edition block state ID. Used in code generation to translate Java block states to Bedrock counterparts.
+- `data_driven_blocks.nbt`
+    - downloaded from [CloudburstMC/Data's 26.70 dump](https://github.com/CloudburstMC/Data/blob/dd2130a5f71c598cd6ce59e15bf4af29fdfe5be0/data_driven_blocks.nbt) (mined from BDS).
+    - Vanilla data-driven block definitions sent in `StartGame` block properties.
 - `item_components.nbt`
     - mined from BDS (file hosted at [CloudburstMC/Data](https://github.com/CloudburstMC/Data))
 - `runtime_item_states.json`
