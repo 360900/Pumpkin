@@ -2043,7 +2043,6 @@ pub fn build() -> TokenStream {
                 "magma_block" => "magma".into(),
                 "map" => "empty_map".into(),
                 "melon" => "melon_block".into(),
-                "music_disc_bounce" => "music_disc_13".into(),
                 "nether_brick" => "netherbrick".into(),
                 "nether_bricks" => "nether_brick".into(),
                 "nether_quartz_ore" => "quartz_ore".into(),
@@ -2072,14 +2071,13 @@ pub fn build() -> TokenStream {
                 "tipped_arrow" | "spectral_arrow" => "arrow".into(),
                 "waxed_copper_block" => "waxed_copper".into(),
                 "zombified_piglin_spawn_egg" => "zombie_pigman_spawn_egg".into(),
-                n if n.contains("sulfur") => "unknown".into(),
                 n => {
                     if n.ends_with("banner") {
                         "banner".into()
-                    } else if n.ends_with("bed") {
+                    } else if n.ends_with("bed") && n != "straw_bed" {
                         "bed".into()
                     } else if n.starts_with("stone_slab") {
-                        n.replace("stone_slab", "stone_block_slab")
+                        n.replace("stone_slab", "normal_stone_slab")
                     } else if n.starts_with("double_stone_slab") {
                         n.replace("double_stone_slab", "stone_block_slab")
                     } else if n.ends_with("_map") {
