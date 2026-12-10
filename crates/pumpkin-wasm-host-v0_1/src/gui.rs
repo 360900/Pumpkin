@@ -12,33 +12,34 @@ use pumpkin_data::screen::WindowType;
 use pumpkin_wasm_host_common::state::PluginHostState;
 
 #[must_use]
-pub const fn to_wit_screen(window_type: WindowType) -> WitScreen {
+pub const fn to_wit_screen(window_type: WindowType) -> Option<WitScreen> {
     match window_type {
-        WindowType::Generic9x1 => WitScreen::Generic9x1,
-        WindowType::Generic9x2 => WitScreen::Generic9x2,
-        WindowType::Generic9x3 => WitScreen::Generic9x3,
-        WindowType::Generic9x4 => WitScreen::Generic9x4,
-        WindowType::Generic9x5 => WitScreen::Generic9x5,
-        WindowType::Generic9x6 => WitScreen::Generic9x6,
-        WindowType::Generic3x3 => WitScreen::Generic3x3,
-        WindowType::Crafter3x3 => WitScreen::Crafter3x3,
-        WindowType::Anvil => WitScreen::Anvil,
-        WindowType::Beacon => WitScreen::Beacon,
-        WindowType::BlastFurnace => WitScreen::BlastFurnace,
-        WindowType::BrewingStand => WitScreen::BrewingStand,
-        WindowType::Crafting => WitScreen::Crafting,
-        WindowType::Enchantment => WitScreen::Enchantment,
-        WindowType::Furnace => WitScreen::Furnace,
-        WindowType::Grindstone => WitScreen::Grindstone,
-        WindowType::Hopper => WitScreen::Hopper,
-        WindowType::Lectern => WitScreen::Lectern,
-        WindowType::Loom => WitScreen::Loom,
-        WindowType::Merchant => WitScreen::Merchant,
-        WindowType::ShulkerBox => WitScreen::ShulkerBox,
-        WindowType::Smithing => WitScreen::Smithing,
-        WindowType::Smoker => WitScreen::Smoker,
-        WindowType::CartographyTable => WitScreen::CartographyTable,
-        WindowType::Stonecutter => WitScreen::Stonecutter,
+        WindowType::Jukebox => None,
+        WindowType::Generic9x1 => Some(WitScreen::Generic9x1),
+        WindowType::Generic9x2 => Some(WitScreen::Generic9x2),
+        WindowType::Generic9x3 => Some(WitScreen::Generic9x3),
+        WindowType::Generic9x4 => Some(WitScreen::Generic9x4),
+        WindowType::Generic9x5 => Some(WitScreen::Generic9x5),
+        WindowType::Generic9x6 => Some(WitScreen::Generic9x6),
+        WindowType::Generic3x3 => Some(WitScreen::Generic3x3),
+        WindowType::Crafter3x3 => Some(WitScreen::Crafter3x3),
+        WindowType::Anvil => Some(WitScreen::Anvil),
+        WindowType::Beacon => Some(WitScreen::Beacon),
+        WindowType::BlastFurnace => Some(WitScreen::BlastFurnace),
+        WindowType::BrewingStand => Some(WitScreen::BrewingStand),
+        WindowType::Crafting => Some(WitScreen::Crafting),
+        WindowType::Enchantment => Some(WitScreen::Enchantment),
+        WindowType::Furnace => Some(WitScreen::Furnace),
+        WindowType::Grindstone => Some(WitScreen::Grindstone),
+        WindowType::Hopper => Some(WitScreen::Hopper),
+        WindowType::Lectern => Some(WitScreen::Lectern),
+        WindowType::Loom => Some(WitScreen::Loom),
+        WindowType::Merchant => Some(WitScreen::Merchant),
+        WindowType::ShulkerBox => Some(WitScreen::ShulkerBox),
+        WindowType::Smithing => Some(WitScreen::Smithing),
+        WindowType::Smoker => Some(WitScreen::Smoker),
+        WindowType::CartographyTable => Some(WitScreen::CartographyTable),
+        WindowType::Stonecutter => Some(WitScreen::Stonecutter),
     }
 }
 
@@ -162,7 +163,8 @@ impl gui::HostGui for PluginHostState {
 
     async fn get_type(&mut self, res: Resource<Gui>) -> wasmtime::Result<WitScreen> {
         let gui = self.get(&res)?.lock().await;
-        Ok(to_wit_screen(gui.window_type))
+        to_wit_screen(gui.window_type)
+            .ok_or_else(|| wasmtime::Error::msg("Screen not available in this API version"))
     }
 
     async fn get_title(

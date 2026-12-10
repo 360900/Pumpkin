@@ -41,6 +41,7 @@ impl MeleeAttackGoal {
             path: None,
             update_countdown_ticks: 0,
             cooldown: 0,
+            attack_interval_ticks: 20,
             last_update_time: 0,
             last_target_position: None,
             gate: None,

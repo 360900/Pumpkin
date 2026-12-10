@@ -154,7 +154,7 @@ impl ToFromWasmEvent for InventoryCloseEvent {
 
         Event::InventoryCloseEvent(InventoryCloseEventData {
             player,
-            window_type: self.window_type.map(to_wit_screen),
+            window_type: self.window_type.and_then(to_wit_screen),
         })
     }
 
@@ -177,7 +177,7 @@ impl ToFromWasmEvent for InventoryClickEvent {
 
         Event::InventoryClickEvent(InventoryClickEventData {
             player,
-            window_type: self.window_type.map(to_wit_screen),
+            window_type: self.window_type.and_then(to_wit_screen),
             click_type: to_wasm_click_type(self.click_type),
             slot: self.slot,
             raw_slot: self.raw_slot,
